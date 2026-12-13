@@ -1,8 +1,8 @@
 {
   "name": "saucedemo-playwright-tests",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "Playwright + TypeScript UI test automation for saucedemo.com",
   "scripts": {
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
@@ -13,10 +13,19 @@
     "type": "git",
     "url": "git+https://github.com/WinTeppo/saucedemo-playwright-tests.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "playwright",
+    "typescript",
+    "test-automation",
+    "page-object-model",
+    "saucedemo"
+  ],
+  "author": "Your Name",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
   "bugs": {
     "url": "https://github.com/WinTeppo/saucedemo-playwright-tests/issues"
   },
