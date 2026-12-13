@@ -4,13 +4,13 @@ Automated UI tests for [SauceDemo](https://www.saucedemo.com/) built with **Type
 
 ## Prerequisites
 
-- Node.js 18 or later
+- Node.js 18 or later (tested on v26.15.0)
 - Git
 
 ## Setup
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/WinTeppo/saucedemo-playwright-tests.git
 cd saucedemo-playwright-tests
 npm install
 npx playwright install
@@ -27,35 +27,47 @@ npx playwright install
 
 ## Test coverage
 
-| Test | File | Description |
+| Test | File | Requirement |
 |------|------|-------------|
-| Username is required error | `login.spec.ts` | Error shown when username is empty |
-| Password is required error | `login.spec.ts` | Error shown when password is empty |
-| Error when both fields are empty | `login.spec.ts` | Error shown when both fields are empty |
-| Successful login | `login.spec.ts` | Valid user reaches the inventory page |
-| Successful logout | `logout.spec.ts` | Logged-in user can log out |
-| Add item to cart | `cart.spec.ts` | Cart badge and cart contents update |
-| Remove item from cart | `cart.spec.ts` | Item is removed and badge disappears |
-| Checkout completes an order | `checkout.spec.ts` | Full purchase flow to confirmation |
+| Username is required error | `login.spec.ts` | 1 |
+| Password is required error | `login.spec.ts` | 2 |
+| Error when both username and password are empty | `login.spec.ts` | 3 |
+| Successful login | `login.spec.ts` | 4 |
+| Successful logout (also checks the session is gone) | `logout.spec.ts` | 5 |
+| Error with wrong password | `login.spec.ts` | Extra |
+| Locked out user cannot log in | `login.spec.ts` | Extra |
+| Add item to cart | `cart.spec.ts` | Stretch |
+| Remove item from cart | `cart.spec.ts` | Stretch |
+| Checkout completes an order | `checkout.spec.ts` | Stretch |
+| Checkout shows error when first name is missing | `checkout.spec.ts` | Extra |
 
 ## Project structure
 
 ```
-tests/       Test specs
-pages/       Page objects (LoginPage, InventoryPage, CartPage, CheckoutPage)
-utils/       Constants and custom fixtures
+tests/       Test specs (login, logout, cart, checkout)
+pages/       Page objects: BasePage plus LoginPage, InventoryPage, CartPage, CheckoutPage
+utils/       Constants (users, messages, test data) and custom fixtures
 playwright.config.ts
 tsconfig.json
 ```
 
 ## Design notes
 
-- **Page Object Model:** each page has its own class, so selectors live in one place.
-- **Fixtures:** `utils/fixtures.ts` provides pages and a pre-logged-in session, so every test is independent.
-- **Test IDs:** `testIdAttribute` is set to `data-test` in the config, because SauceDemo uses `data-test` instead of Playwright's default `data-testid`.
+- **Page Object Model:** every page class extends `BasePage` and keeps its own locators and actions, so selectors live in one place.
+- **Fixtures:** `utils/fixtures.ts` provides page objects and a pre-logged-in `inventoryPage`, so every test is independent and starts from a known state.
+- **Test data:** users, error messages and checkout details live in `utils/constants.ts`, not in the specs.
+- **Test IDs:** `testIdAttribute` is set to `data-test`, because SauceDemo uses `data-test` instead of Playwright's default `data-testid`.
+- **Error messages:** login errors on SauceDemo carry an "Epic sadface:" prefix, and checkout errors do not. Assertions match the full message exactly.
 - **Both fields empty:** SauceDemo validates the username first, so this test asserts "Username is required".
-- **Traces, screenshots and video** are kept only for failed tests.
+- **Artifacts:** traces, screenshots and video are kept only for failed tests.
+
+## Deviations from the provided guide
+
+- `moduleResolution` was removed from `tsconfig.json`, because the installed TypeScript version no longer supports it, and `"types": ["node"]` was added.
+- `trace` is set to `retain-on-failure`, because `on-first-retry` never records anything when `retries` is `0`.
+- The HTML reporter uses `open: 'never'`, so a failed run does not block the terminal.
+- `utils/browser.ts` was not created, because Playwright manages the browser and nothing needed a custom helper.
 
 ## Results
 
-All 8 tests pass on Chromium, Firefox and WebKit (24 runs in total).
+All 11 tests pass on Chromium, Firefox and WebKit (33 runs in total).
