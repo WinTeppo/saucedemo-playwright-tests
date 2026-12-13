@@ -1,10 +1,12 @@
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class CartPage {
+export class CartPage extends BasePage {
   readonly items: Locator;
   readonly checkoutButton: Locator;
 
-  constructor(private page: Page) {
+  constructor(page: Page) {
+    super(page);
     this.items = page.getByTestId('inventory-item');
     this.checkoutButton = page.getByTestId('checkout');
   }

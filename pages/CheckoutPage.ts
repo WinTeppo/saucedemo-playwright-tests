@@ -1,9 +1,17 @@
 import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class CheckoutPage {
+export class CheckoutPage extends BasePage {
+  readonly error: Locator;
+  readonly summaryItems: Locator;
+  readonly totalLabel: Locator;
   readonly completeHeader: Locator;
 
-  constructor(private page: Page) {
+  constructor(page: Page) {
+    super(page);
+    this.error = page.getByTestId('error');
+    this.summaryItems = page.getByTestId('inventory-item');
+    this.totalLabel = page.getByTestId('total-label');
     this.completeHeader = page.getByTestId('complete-header');
   }
 
