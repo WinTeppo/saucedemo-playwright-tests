@@ -13,12 +13,20 @@ export class InventoryPage extends BasePage {
     this.cartBadge = page.getByTestId('shopping-cart-badge');
   }
 
+  addButton(product: string): Locator {
+    return this.page.getByTestId(`add-to-cart-${product}`);
+  }
+
+  removeButton(product: string): Locator {
+    return this.page.getByTestId(`remove-${product}`);
+  }
+
   async addToCart(product: string) {
-    await this.page.getByTestId(`add-to-cart-${product}`).click();
+    await this.addButton(product).click();
   }
 
   async removeFromCart(product: string) {
-    await this.page.getByTestId(`remove-${product}`).click();
+    await this.removeButton(product).click();
   }
 
   async openCart() {

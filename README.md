@@ -32,14 +32,18 @@ npx playwright install
 | Username is required error | `login.spec.ts` | 1 |
 | Password is required error | `login.spec.ts` | 2 |
 | Error when both username and password are empty | `login.spec.ts` | 3 |
+| Error when both username and password are invalid | `login.spec.ts` | 3 (alternate reading) |
 | Successful login | `login.spec.ts` | 4 |
 | Successful logout (also checks the session is gone) | `logout.spec.ts` | 5 |
 | Error with wrong password | `login.spec.ts` | Extra |
 | Locked out user cannot log in | `login.spec.ts` | Extra |
-| Add item to cart | `cart.spec.ts` | Stretch |
-| Remove item from cart | `cart.spec.ts` | Stretch |
-| Checkout completes an order | `checkout.spec.ts` | Stretch |
+| Add item to cart (checks button, badge, item name and price) | `cart.spec.ts` | Stretch |
+| Remove item from cart page | `cart.spec.ts` | Stretch |
+| Remove item from inventory page | `cart.spec.ts` | Stretch |
+| Checkout completes an order (checks total = subtotal + tax) | `checkout.spec.ts` | Stretch |
 | Checkout shows error when first name is missing | `checkout.spec.ts` | Extra |
+| Checkout shows error when last name is missing | `checkout.spec.ts` | Extra |
+| Checkout shows error when postal code is missing | `checkout.spec.ts` | Extra |
 
 ## Project structure
 
@@ -53,12 +57,15 @@ tsconfig.json
 
 ## Design notes
 
-- **Page Object Model:** every page class extends `BasePage` and keeps its own locators and actions, so selectors live in one place.
-- **Fixtures:** `utils/fixtures.ts` provides page objects and a pre-logged-in `inventoryPage`, so every test is independent and starts from a known state.
-- **Test data:** users, error messages and checkout details live in `utils/constants.ts`, not in the specs.
+- **Page Object Model:** every page class extends `BasePage` and keeps its own locators and actions, so selectors live in one place and specs contain no raw locators or clicks.
+- **Fixtures:** `utils/fixtures.ts` provides page objects and a pre-logged-in `inventoryPage` that reuses the `loginPage` fixture, so every test is independent and starts from a known state.
+- **Test data:** users, error messages, product details and checkout details live in `utils/constants.ts`, not in the specs.
 - **Test IDs:** `testIdAttribute` is set to `data-test`, because SauceDemo uses `data-test` instead of Playwright's default `data-testid`.
 - **Error messages:** login errors on SauceDemo carry an "Epic sadface:" prefix, and checkout errors do not. Assertions match the full message exactly.
-- **Both fields empty:** SauceDemo validates the username first, so this test asserts "Username is required".
+- **Requirement 3 (both fields):** the requirement can be read two ways, so both are covered. With both fields empty, SauceDemo validates the username first and shows "Username is required". With both fields filled with invalid values, it shows "Username and password do not match any user in this service".
+- **Checkout amounts:** the order overview test reads the subtotal, tax and total and asserts that total equals subtotal plus tax, instead of hard-coding a total.
+- **Data-driven checks:** the three missing-field checkout validations run from one list of cases.
+- **Parallel runs:** `fullyParallel` is enabled, and `forbidOnly` fails the run if a stray `test.only` is left in CI.
 - **Artifacts:** traces, screenshots and video are kept only for failed tests.
 
 ## Deviations from the provided guide
@@ -70,4 +77,4 @@ tsconfig.json
 
 ## Results
 
-All 11 tests pass on Chromium, Firefox and WebKit (33 runs in total).
+All 15 tests pass on Chromium, Firefox and WebKit (45 runs in total).

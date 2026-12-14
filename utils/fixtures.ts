@@ -6,8 +6,8 @@ import { CheckoutPage } from '../pages/CheckoutPage';
 import { USERS } from './constants';
 
 type Fixtures = {
-  loginPage: LoginPage;
-  inventoryPage: InventoryPage; // already logged in
+  loginPage: LoginPage; // opens the login page
+  inventoryPage: InventoryPage; // already logged in (reuses loginPage)
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
 };
@@ -18,9 +18,7 @@ export const test = base.extend<Fixtures>({
     await loginPage.goto();
     await use(loginPage);
   },
-  inventoryPage: async ({ page }, use) => {
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
+  inventoryPage: async ({ page, loginPage }, use) => {
     await loginPage.login(USERS.standard.username, USERS.standard.password);
     await use(new InventoryPage(page));
   },

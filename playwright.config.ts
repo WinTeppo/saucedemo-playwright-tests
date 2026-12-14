@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: './tests',
   timeout: 30000,
   retries: 0,
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
     baseURL: 'https://www.saucedemo.com',

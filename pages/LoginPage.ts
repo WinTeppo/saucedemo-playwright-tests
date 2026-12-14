@@ -15,9 +15,9 @@ export class LoginPage extends BasePage {
     this.error = page.getByTestId('error');
   }
 
-  async login(user?: string, pass?: string) {
-    if (user) await this.username.fill(user);
-    if (pass) await this.password.fill(pass);
+  async login(user: string, pass: string) {
+    await this.username.fill(user);
+    await this.password.fill(pass);
     await this.loginButton.click();
   }
 }
